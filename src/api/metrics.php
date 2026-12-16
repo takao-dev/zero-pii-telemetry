@@ -21,8 +21,8 @@ try { $dbPath = telemetry_data_dir() . '/telemetry.sqlite'; } catch (Throwable $
 $operationsDataDir = portal_env('OPERATIONS_DATA_DIR') ?: null;
 if (!$operationsDataDir) {
     $candidateDirs = [
-        'C:/dev/website/hugo/Operations/data',
-        dirname(__DIR__, 4) . '/website/hugo/Operations/data',
+        'C:/dev/hugo/Operations/data',
+        dirname(__DIR__, 4) . '/hugo/Operations/data',
         '/var/www/Operations/data',
         '/var/www/website/hugo/Operations/data',
         '/var/www/operations/data',

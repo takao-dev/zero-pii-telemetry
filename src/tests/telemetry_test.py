@@ -16,8 +16,18 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 PHP = os.environ.get('PHP_BINARY', 'php')
 PHP_ARGS = [PHP]
-if os.environ.get('PHP_EXTENSION_DIR'):
-    PHP_ARGS += ['-n', '-d', 'extension_dir=' + os.environ['PHP_EXTENSION_DIR'], '-d', 'extension=pdo_sqlite']
+ext_dir = os.environ.get('PHP_EXTENSION_DIR')
+if not ext_dir:
+    has_pdo_sqlite = subprocess.check_output(
+        [PHP, '-r', "echo extension_loaded('pdo_sqlite') ? '1' : '0';"]
+    ).decode().strip() == '1'
+    if not has_pdo_sqlite:
+        php_bin = subprocess.check_output([PHP, '-r', 'echo PHP_BINARY;']).decode().strip()
+        candidate_ext = Path(php_bin).resolve().parent / 'ext'
+        if (candidate_ext / 'php_pdo_sqlite.dll').exists() or (candidate_ext / 'pdo_sqlite.so').exists():
+            ext_dir = str(candidate_ext)
+if ext_dir:
+    PHP_ARGS += ['-n', '-d', 'extension_dir=' + ext_dir, '-d', 'extension=pdo_sqlite']
 ADMIN_PASSWORD = 'synthetic-admin-password-not-a-secret'
 ADMIN_HASH = subprocess.check_output(PHP_ARGS + ['-r', 'echo password_hash(' + json.dumps(ADMIN_PASSWORD) + ', PASSWORD_DEFAULT);']).decode()
 SECRET = 'SYNTHETIC-SENSITIVE-12345'
