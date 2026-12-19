@@ -4,6 +4,7 @@ import contextlib
 import json
 import os
 from pathlib import Path
+from datetime import datetime, timedelta, timezone
 import socket
 import sqlite3
 import subprocess
@@ -136,16 +137,17 @@ class TelemetryTests(unittest.TestCase):
     def test_export_uses_iso_dates_redacts_records_and_never_overwrites(self):
         with server() as (origin, private):
             self.assertEqual(request(origin, 'collector.php', csp())[0], 204)
+            last_seen_at = (datetime.now(timezone.utc) - timedelta(days=1)).replace(microsecond=0).strftime('%Y-%m-%dT%H:%M:%SZ')
             with database(private / 'telemetry.sqlite') as db:
                 db.execute('UPDATE csp_violations SET raw_blocked_uri=?,last_seen_at=?',
-                           ('https://manage.takao.me/' + SECRET + '?token=' + SECRET, '2026-11-17T12:00:00Z'))
+                           ('https://manage.takao.me/' + SECRET + '?token=' + SECRET, last_seen_at))
             env = dict(os.environ, PORTAL_TELEMETRY_DATA_DIR=str(private))
             script = str(ROOT / 'tools/export-telemetry.php')
             result = subprocess.run(PHP_ARGS + [script, '--days=30', '--type=csp'], env=env, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr.decode())
             exported = json.loads(result.stdout)
             self.assertEqual(exported['record_count'], 1)
-            self.assertEqual(exported['records'][0]['last_seen_at'], '2026-11-17T12:00:00Z')
+            self.assertEqual(exported['records'][0]['last_seen_at'], last_seen_at)
             self.assertNotIn(SECRET, result.stdout.decode())
 
             existing = private / 'existing-export.json'
