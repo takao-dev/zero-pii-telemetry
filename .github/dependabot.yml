@@ -7,11 +7,13 @@ updates:
       day: monday
       time: "09:00"
       timezone: Asia/Tokyo
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 10
     groups:
-      all-updates:
-        patterns:
-          - "*"
+      minor-and-patch-updates:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
 
   - package-ecosystem: github-actions
     directory: "/"
@@ -20,8 +22,10 @@ updates:
       day: monday
       time: "09:00"
       timezone: Asia/Tokyo
-    open-pull-requests-limit: 2
+    open-pull-requests-limit: 10
     groups:
-      all-updates:
-        patterns:
-          - "*"
+      minor-and-patch-updates:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
